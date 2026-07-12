@@ -1,0 +1,77 @@
+{
+  "filesystem": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-filesystem",
+      "{{HOME_DIR}}",
+      "/tmp"
+    ]
+  },
+  "github": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-github"
+    ],
+    "env": {}
+  },
+  "fetch": {
+    "command": "uvx",
+    "args": [
+      "mcp-server-fetch"
+    ]
+  },
+  "deepseek": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@arikusi/deepseek-mcp-server"
+    ],
+    "env": {}
+  },
+  "openrouter": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@mcpservers/openrouterai"
+    ],
+    "env": {
+      "OPENROUTER_DEFAULT_MODEL": "openrouter/auto",
+      "OPENROUTER_PROVIDER_SORT": "price"
+    }
+  },
+  "memory": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-memory"
+    ]
+  },
+  "git": {
+    "command": "uvx",
+    "args": [
+      "mcp-server-git"
+    ]
+  },
+  "sequential-thinking": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-sequential-thinking"
+    ]
+  },
+  "ddg-search": {
+    "command": "uvx",
+    "args": [
+      "duckduckgo-mcp-server"
+    ]
+  },
+  "youtube": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@anaisbetts/mcp-youtube"
+    ]
+  }
+}

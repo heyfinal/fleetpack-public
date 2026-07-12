@@ -1,0 +1,217 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-8[1m]"
+  },
+  "model": "opus[1m]",
+  "fallbackModel": [
+    "claude-sonnet-4-6",
+    "claude-haiku-4-5"
+  ],
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/marlowe_sync.py"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/pre_backup.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/bash_output_filter.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/observe.py",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/scripts/project_callsign.py stop"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/conversation_logger.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent_pool_sync_stop.py",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/scripts/project_callsign.py session-start"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent_pool_roster_session_start.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/instinct_loader.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/evolution_report.py"
+          }
+        ]
+      },
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/scripts/project_callsign.py session-start"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent_pool_roster_session_start.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/instinct_loader.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/evolution_report.py"
+          }
+        ]
+      },
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/scripts/project_callsign.py session-start"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent_pool_roster_session_start.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/instinct_loader.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/evolution_report.py"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/scripts/project_callsign.py session-start"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent_pool_roster_session_start.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/instinct_loader.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/evolution_report.py"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "python3 ~/.claude/scripts/project_callsign.py statusline",
+    "padding": 0
+  },
+  "enabledPlugins": {
+    "swift-lsp@claude-plugins-official": true,
+    "pr-review-toolkit@claude-plugins-official": true,
+    "claude-mem@thedotmack": true,
+    "ponytail@ponytail": true,
+    "superpowers@superpowers-dev": true,
+    "groundtruth@groundtruth": false
+  },
+  "extraKnownMarketplaces": {
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
+    },
+    "daymade-skills": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/daymade/claude-code-skills.git"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "superpowers-dev": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers"
+      }
+    },
+    "skills-curated": {
+      "source": {
+        "source": "github",
+        "repo": "trailofbits/skills-curated"
+      }
+    },
+    "groundtruth": {
+      "source": {
+        "source": "github",
+        "repo": "akahkhanna/groundtruth"
+      }
+    }
+  },
+  "agent": "maestro",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "dark-ansi",
+  "hasCompletedOnboarding": true,
+  "bash": {
+    "maxOutputLength": 20000
+  }
+}

@@ -1,0 +1,8 @@
+*.local.json
+.env*
+*.keyring
+*.hlog
+.credentials.json
+__pycache__/
+*.pyc
+.DS_Store

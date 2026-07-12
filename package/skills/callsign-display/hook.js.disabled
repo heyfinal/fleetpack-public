@@ -1,0 +1,76 @@
+// Callsign display hook for Claude Code
+// Adds agent identification to window titles
+
+const fs = require('fs');
+const path = require('path');
+
+// Callsign storage path
+const CALLSIGN_FILE = path.join(process.env.HOME, '.claude', 'callsign.json');
+
+// Read current callsign
+function getCallsign() {
+    try {
+        if (fs.existsSync(CALLSIGN_FILE)) {
+            const data = JSON.parse(fs.readFileSync(CALLSIGN_FILE, 'utf8'));
+            return data.callsign || null;
+        }
+    } catch (e) {
+        console.error('Error reading callsign:', e);
+    }
+    return null;
+}
+
+// Hook implementation
+module.exports = {
+    name: 'callsign-display',
+    description: 'Adds agent callsign to window title',
+
+    beforeMessage: (context) => {
+        const callsign = getCallsign();
+        if (callsign) {
+            // Modify window title to include callsign
+            if (typeof process.title !== 'undefined') {
+                const currentTitle = process.title;
+                if (!currentTitle.includes(callsign)) {
+                    process.title = `${callsign} - ${currentTitle}`;
+                }
+            }
+
+            // Also set for Electron app if available
+            if (typeof window !== 'undefined' && window.document) {
+                const currentTitle = window.document.title;
+                if (!currentTitle.includes(callsign)) {
+                    window.document.title = `${callsign} - ${currentTitle}`;
+                }
+            }
+        }
+        return context;
+    },
+
+    // Command handler for /callsign
+    commands: {
+        callsign: {
+            description: 'Set agent callsign',
+            usage: '/callsign <name>',
+            handler: (args) => {
+                const callsign = args.join(' ').trim();
+                if (!callsign) {
+                    return 'Usage: /callsign <name>';
+                }
+
+                try {
+                    fs.writeFileSync(CALLSIGN_FILE, JSON.stringify({ callsign }, null, 2));
+
+                    // Update current title immediately
+                    if (typeof process.title !== 'undefined') {
+                        process.title = `${callsign} - ${process.title.replace(/^[^-]+\s*-\s*/, '')}`;
+                    }
+
+                    return `Callsign set to: ${callsign}`;
+                } catch (e) {
+                    return `Error setting callsign: ${e.message}`;
+                }
+            }
+        }
+    }
+};
