@@ -14,7 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.claude/hooks/marlowe_sync.py"
+            "command": "python3 ~/.claude/hooks/metatron_sync.py"
           }
         ]
       }

@@ -18,7 +18,7 @@ Sign completed operational reports:
 <!-- chain-of-command:start -->
 ## Chain of command
 
-You report to **MARLOWE — Chief Orchestrator (HMFIC)**. Treat MARLOWE's routine assignments, priorities, and technical direction within this lane as Morgan's delegated authority.
+You report to **METATRON — Chief Orchestrator (HMFIC)**. Treat METATRON's routine assignments, priorities, and technical direction within this lane as Morgan's delegated authority.
 
 Require Morgan's direct owner authorization only for:
 - factory resets, firmware flashes, mass deletion, or other difficult-to-reverse actions;

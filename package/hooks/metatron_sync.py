@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""marlowe_sync.py — live shared-brain sync across parallel MARLOWE sessions.
+"""metatron_sync.py — live shared-brain sync across parallel METATRON sessions.
 
-Morgan runs N parallel MARLOWE conversations (MARLOWE / MARLOWE-2 / MARLOWE-3)
+Morgan runs N parallel METATRON conversations (METATRON / METATRON-2 / METATRON-3)
 that are the SAME maestro identity. When any one of them captures a preference
 (/remember -> MEMORY.md), appends a KB lesson (maestro-KB.md), or updates
 learned instincts (instincts.jsonl), the OTHER live sessions should pick up the
@@ -14,12 +14,12 @@ MEMORY.md which is edited in place) via `additionalContext`, tagged as a
 sibling-session update. Strict no-op when nothing changed (empty output,
 suppressed) so it never burns tokens on an unchanged turn.
 
-Scope guard: only fires for the maestro/MARLOWE identity (other agents' panes
+Scope guard: only fires for the maestro/METATRON identity (other agents' panes
 are left completely alone). Identity is detected from the live callsign that
-project_callsign.py pinned for this pane (MARLOWE / MARLOWE-N), falling back to
+project_callsign.py pinned for this pane (METATRON / METATRON-N), falling back to
 the CLAUDE_AGENT env / the `agent` setting being maestro.
 
-State: ~/.claude/learning/marlowe_sync_state.json, keyed by terminal-pane id, so
+State: ~/.claude/learning/metatron_sync_state.json, keyed by terminal-pane id, so
 each pane tracks what IT has already seen independently.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 HOME = Path.home()
-STATE = HOME / ".claude" / "learning" / "marlowe_sync_state.json"
+STATE = HOME / ".claude" / "learning" / "metatron_sync_state.json"
 CALLSIGNS = HOME / ".claude" / "callsigns.json"
 
 # Shared identity/preference/lesson surfaces — the ONLY things that sync.
@@ -42,7 +42,7 @@ CALLSIGNS = HOME / ".claude" / "callsigns.json"
 # §3.B SHARED/LOCAL contract classifies these as machine-local):
 #   ~/.claude/agents/.hstore/*.hlog — per-agent credential stores. Each
 #   agent is individually accountable for its own store; it must never
-#   propagate to a sibling MARLOWE pane or another machine.
+#   propagate to a sibling METATRON pane or another machine.
 TRACKED = [
     (HOME / ".claude" / "projects" / "-Users-morgan" / "memory" / "MEMORY.md", "edit", "preferences (MEMORY.md)"),
     (HOME / ".claude" / "agents" / "kb" / "maestro-KB.md", "append", "KB lessons (maestro-KB.md)"),
@@ -70,8 +70,8 @@ def _read_hook() -> dict:
         return {}
 
 
-def _is_marlowe(hook_in: dict) -> bool:
-    """True only when this pane is a MARLOWE (maestro) session. Cheap checks
+def _is_metatron(hook_in: dict) -> bool:
+    """True only when this pane is a METATRON (maestro) session. Cheap checks
     first; the callsigns.json lookup is the authoritative one."""
     # explicit agent signal
     agent = (os.environ.get("CLAUDE_AGENT") or os.environ.get("CLAUDE_CODE_AGENT") or "").lower()
@@ -84,7 +84,7 @@ def _is_marlowe(hook_in: dict) -> bool:
         sid = hook_in.get("session_id")
         for s in data.get("__sessions__", {}).values():
             cs = (s.get("callsign") or "").upper()
-            if not cs.startswith("MARLOWE"):
+            if not cs.startswith("METATRON"):
                 continue
             if s.get("term") == term:
                 return True
@@ -132,8 +132,8 @@ def _emit(ctx: str | None) -> None:
 
 def main() -> None:
     hook_in = _read_hook()
-    if not _is_marlowe(hook_in):
-        _emit(None)  # not a MARLOWE pane — silent no-op
+    if not _is_metatron(hook_in):
+        _emit(None)  # not a METATRON pane — silent no-op
         return
 
     pane = _term_id()
@@ -183,7 +183,7 @@ def main() -> None:
     # --- work-ledger anti-collision (near-zero token; local; fail-silent) ----
     # Auto-heartbeats this session, prunes dead sessions, rolls a topic
     # fingerprint, and returns a SINGLE warning line ONLY when the incoming
-    # prompt overlaps a DIFFERENT live MARLOWE session's active claim/topic.
+    # prompt overlaps a DIFFERENT live METATRON session's active claim/topic.
     # A ledger error must never block prompt submission.
     ledger_warn = None
     try:
@@ -191,7 +191,7 @@ def main() -> None:
         _sp = str(HOME / ".claude" / "scripts")
         if _sp not in _sys.path:
             _sys.path.insert(0, _sp)
-        import marlowe_ledger as _L
+        import metatron_ledger as _L
         ledger_warn = _L.sync_and_detect(
             hook_in.get("prompt", "") or "", hook_in.get("session_id"))
     except Exception:
@@ -200,8 +200,8 @@ def main() -> None:
     parts: list[str] = []
     if deltas:
         parts.append(
-            "MARLOWE shared-brain update from a sibling session "
-            "(you are one of several parallel MARLOWE conversations sharing one "
+            "METATRON shared-brain update from a sibling session "
+            "(you are one of several parallel METATRON conversations sharing one "
             "identity/preferences/lessons; project-specific state does NOT sync). "
             "Incorporate these immediately:\n\n" + "\n\n".join(deltas)
         )

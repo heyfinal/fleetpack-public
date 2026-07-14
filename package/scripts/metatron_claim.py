@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""marlowe_claim.py — MARLOWE work-ledger CLI (model-invoked at objective
+"""metatron_claim.py — METATRON work-ledger CLI (model-invoked at objective
 boundaries only). Output is intentionally one line to keep token cost near zero.
 
-  marlowe_claim.py claim "<objective>" [--keywords a,b,c] [--project CODE]
-  marlowe_claim.py release "<objective>"        # mark this session's claim done
-  marlowe_claim.py release --all                # release all of this session's
-  marlowe_claim.py heartbeat                    # keep-alive this session
-  marlowe_claim.py list                         # active claims across sessions
+  metatron_claim.py claim "<objective>" [--keywords a,b,c] [--project CODE]
+  metatron_claim.py release "<objective>"        # mark this session's claim done
+  metatron_claim.py release --all                # release all of this session's
+  metatron_claim.py heartbeat                    # keep-alive this session
+  metatron_claim.py list                         # active claims across sessions
 
 SOP: on starting a substantive/multi-step objective, `claim`; `release` on
-completion; heed any "⚠ MARLOWE-SYNC" collision warning the hook injects.
+completion; heed any "⚠ METATRON-SYNC" collision warning the hook injects.
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.expanduser("~/.claude/scripts"))
-import marlowe_ledger as L  # noqa: E402
+import metatron_ledger as L  # noqa: E402
 
 
 def main() -> int:
     a = sys.argv[1:]
     if not a:
-        print("usage: marlowe_claim.py claim|release|heartbeat|list ...")
+        print("usage: metatron_claim.py claim|release|heartbeat|list ...")
         return 1
     cmd = a[0]
     rest = a[1:]

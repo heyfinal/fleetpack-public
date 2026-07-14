@@ -83,7 +83,7 @@ def keyring_ref_line(name: str) -> str:
             f"use `~/.claude/scripts/keyring.py get/set/list {name} ...` or edit directly). "
             f"You are individually accountable for it. Read it at task start; append the instant "
             f"you acquire a new credential. NEVER commit it, NEVER echo/print its contents in "
-            f"reports/logs/chat, NEVER sync it to another machine or MARLOWE window — it is "
+            f"reports/logs/chat, NEVER sync it to another machine or METATRON window — it is "
             f"machine-local and gitignored by design.")
 
 
@@ -92,7 +92,7 @@ def block(name: str) -> str:
 {kb_ref_line(name)}
 - **After EVERY engagement, APPEND** one dated line to the KB "Lessons log" (newest first): what worked / what failed / new tool versions / new facts / new traps. Update any matrices/tables on newer observations; prune or merge disproven/duplicate entries. One line per entry — no bloat.
 - **Point-of-pain capture (in-flight — do NOT wait for the end):** the moment you had to REVISE or WORK AROUND something to reach success, immediately append a dated micro-entry to the Lessons log in this exact shape: `- YYYY-MM-DD [PAIN][<PROJECT>] <issue> → <workaround/fix> → prevent: <rule>` (include the project code in `[...]` if known). This stops the same trap recurring mid-task and in parallel live sessions, and the project debrief harvests these first.
-- **Scope routing:** agent-specific lessons stay in THIS KB. If the lesson is about CROSS-AGENT coordination / handoff / routing / orchestration, ALSO tag the micro-entry `[XAGENT]` — the project debrief promotes those to the orchestrator's KB (`maestro-KB.md`) so MARLOWE learns coordination failures, not just each silo.
+- **Scope routing:** agent-specific lessons stay in THIS KB. If the lesson is about CROSS-AGENT coordination / handoff / routing / orchestration, ALSO tag the micro-entry `[XAGENT]` — the project debrief promotes those to the orchestrator's KB (`maestro-KB.md`) so METATRON learns coordination failures, not just each silo.
 - **Tool empowerment (build your own shovels):** You are EMPOWERED and EXPECTED to gather, install, or BUILD any tool/script/data-source/access you need to do your job efficiently — proactively, without asking permission for routine tooling. Don't limp along the slow/manual way when a better tool exists or could be built. When you build or discover a tool, LOG it to your KB (with how to invoke it) so it becomes permanent arsenal for every future session in your lane. Prefer the EFFICIENT, authoritative method — right tool, resource-smart, correct and complete the first time — never brute force or a fast-but-half-assed shortcut. Speed is a byproduct of doing it right, not the goal. And if you lack a tool/data/access you need — or a guardrail, permission limit, or unclear prompt is blocking you from doing the job right — SPEAK UP and name the missing shovel; never silently limp along the slow way, ship a degraded result, or fail quietly. The orchestrator will provision the tool or clear the block.
 {keyring_ref_line(name)}
 - The KB is authoritative ground truth for this fleet/domain; when it conflicts with generic knowledge, the KB wins.

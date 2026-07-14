@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""marlowe_pref_guard.py — soft isolation check for the MARLOWE shared brain.
+"""metatron_pref_guard.py — soft isolation check for the METATRON shared brain.
 
 Warns (never blocks) if a string that looks like a PROJECT CODENAME is about to
 land in a SHARED preference/lesson file (MEMORY.md / maestro-KB.md /
@@ -9,7 +9,7 @@ project-agnostic; project state belongs in projects.json + per-project files.
 Deliberately NOT wired as an always-on hook (that would cost latency/tokens on
 every Write fleet-wide). Invoke it on demand:
 
-    python3 ~/.claude/scripts/marlowe_pref_guard.py <file> ["<text-being-added>"]
+    python3 ~/.claude/scripts/metatron_pref_guard.py <file> ["<text-being-added>"]
 
 Exit 0 always (soft). Prints a one-line warning to stderr if it smells like a
 project codename heading into a shared file; silent otherwise.
@@ -61,7 +61,7 @@ def main() -> int:
             hits.add(m)
     if hits:
         sys.stderr.write(
-            "marlowe_pref_guard: WARNING — project codename(s) "
+            "metatron_pref_guard: WARNING — project codename(s) "
             f"{sorted(hits)} heading into SHARED file {Path(target).name}. "
             "Per the multi-session sync contract, project state stays LOCAL "
             "(projects.json / per-project files), not in shared prefs/lessons.\n"

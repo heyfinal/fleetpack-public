@@ -7,7 +7,7 @@ appends a compact block to that agent's KB (so it never repeats the mistake), wr
 consolidated project AAR, and marks projects.json debriefs[phase] done.
 
 Entry sourcing (cheapest-first, per Morgan's no-metered-tokens rule):
-  1. MARLOWE-supplied entries via --entries FILE or stdin  (override, always wins)
+  1. METATRON-supplied entries via --entries FILE or stdin  (override, always wins)
   2. --auto-report -> FREE local draft from iMac Ollama (http://192.0.2.230:11434)
      falling back to DeepSeek/Gemini free tiers if configured. NEVER metered claude calls.
 Missing entries are noted in the AAR, never written as filler into a KB.
@@ -329,7 +329,7 @@ def cmd_run(args) -> int:
 
     supplied = load_supplied(args.entries)
     # Sourcing order (cheapest/best-signal first):
-    #   1. MARLOWE-supplied --entries (override)
+    #   1. METATRON-supplied --entries (override)
     #   2. In-flight [PAIN] micro-entries harvested from the agent's own KB (preferred)
     #   3. --auto-report -> FREE local Ollama reconstruction (fallback only)
     results, missing, sources = {}, [], {}
@@ -353,7 +353,7 @@ def cmd_run(args) -> int:
         print("ERROR: no entries collected (add in-flight [PAIN] KB entries, supply --entries, or --auto-report)", file=sys.stderr)
         return 3
 
-    # Cross-agent / orchestration findings -> MARLOWE's KB (not each silo).
+    # Cross-agent / orchestration findings -> METATRON's KB (not each silo).
     # Supplied 'orchestration' key overrides; else harvest [XAGENT] pain lines.
     xa = None
     for k in ("orchestration", "maestro", "cross-agent", "xagent"):
@@ -427,7 +427,7 @@ def main() -> int:
     p.add_argument("--project")
     p.add_argument("--phase", choices=["beta", "final"])
     p.add_argument("--agents", help="comma lanes; else read agents_involved + lead")
-    p.add_argument("--entries", help="JSON file of MARLOWE-supplied entries, or '-' for stdin")
+    p.add_argument("--entries", help="JSON file of METATRON-supplied entries, or '-' for stdin")
     p.add_argument("--auto-report", action="store_true",
                    help="draft missing entries from FREE iMac Ollama (never metered claude)")
     p.add_argument("--register-agent", help="add lane(s) to agents_involved (needs --project)")

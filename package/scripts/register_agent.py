@@ -34,7 +34,7 @@ SYNC = Path.home() / ".claude" / "scripts" / "agent_sync.py"
 
 # --- Auto-pin heuristic ------------------------------------------------------
 # New agents self-pin a `model:` tier at creation so they never silently inherit
-# MARLOWE's Opus (cost leak). Hand-overridable: only stamps when the .md has NO
+# METATRON's Opus (cost leak). Hand-overridable: only stamps when the .md has NO
 # `model:` line. Precedence on keyword conflict = opus > haiku > sonnet (never
 # silently under-provision a judgment/legal/adversarial agent to haiku).
 JUDGMENT_KW = (
@@ -92,7 +92,7 @@ def scaffold(src: Path, title: str | None = None) -> str:
     new_text, changed = self_evolve.inject_block(text, name)
     # Every agent is an employee: assign a pool callsign + job title and stamp it in.
     new_text, id_changed = agent_identity.inject_identity(new_text, name, title)
-    # Every agent reports to MARLOWE (HMFIC). Stamp the canonical Chain of Command
+    # Every agent reports to METATRON (HMFIC). Stamp the canonical Chain of Command
     # block (single source of truth in chain_of_command.py). Idempotent.
     new_text, coc_changed = chain_of_command.inject_coc(new_text, name)
     # Every agent ships production-grade work, not off-the-cuff drafts. Stamp the

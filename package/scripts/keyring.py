@@ -6,7 +6,7 @@ in its OWN file at ~/.claude/agents/.hstore/<lane>.hlog (KEY=VALUE, one per
 line, '#' comments allowed). One file per agent = individual accountability.
 Deliberately NOT named "secrets"/"keyring" on disk (Morgan's convention — the
 obvious name is the giveaway). Dir is chmod 700, each file chmod 600. NEVER
-git-committed, NEVER synced across machines/MARLOWE windows, NEVER printed in
+git-committed, NEVER synced across machines/METATRON windows, NEVER printed in
 full to stdout/logs/reports.
 
 Usage:

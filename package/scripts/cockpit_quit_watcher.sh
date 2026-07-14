@@ -2,19 +2,19 @@
 # cockpit_quit_watcher.sh — DETACHED one-shot watcher, v3 (deterministic).
 # Waits for a live iTerm2 to fully quit, then:
 #   1. dedups the plist "New Bookmarks" array against the DynamicProfiles
-#      GUIDs so the MARLOWE-DECK arrangement is not greyed out,
+#      GUIDs so the METATRON-DECK arrangement is not greyed out,
 #   2. RETIRES the OpenArrangementAtStartup/OpenNoWindowsAtStartup native
 #      flag combo as the cockpit-opening mechanism (both set False) — the
 #      deterministic opener is now restore_cockpit.py, an AutoLaunch
 #      Python-API script that runs inside iTerm2 itself and idempotently
-#      restores MARLOWE-DECK as a new window. See AutoLaunch/restore_cockpit.py.
+#      restores METATRON-DECK as a new window. See AutoLaunch/restore_cockpit.py.
 #   3. wipes iTerm2's OWN restorable-state snapshot (SavedState/ dir) so
 #      a manual Cmd+Q relaunch behaves like a cold boot instead of
 #      restoring whatever window was frontmost at quit time,
 #   4. flushes cfprefsd and then ACTIVELY VERIFIES (via `defaults read`,
 #      the same NSUserDefaults/cfprefsd path iTerm2 itself uses at launch —
 #      NOT PlistBuddy, which reads the file directly and can look fine
-#      while cfprefsd's served copy is still stale) that MARLOWE-DECK is
+#      while cfprefsd's served copy is still stale) that METATRON-DECK is
 #      visible before relaunching. ROOT CAUSE FOUND 2026-07-02: v2 called
 #      `open -a iTerm` immediately after `killall cfprefsd` with no settle
 #      time; cfprefsd hadn't finished repopulating from the fresh disk
@@ -89,7 +89,7 @@ log "backup written: $BAK"
 # NoSyncIgnoreSystemWindowRestoration=true). This directory is what
 # remembers "what window was open when you last quit" and is the prime
 # suspect for why a manual Cmd+Q relaunch reopens Morgan's plain default
-# window instead of MARLOWE-DECK, while a full reboot (which does not
+# window instead of METATRON-DECK, while a full reboot (which does not
 # cleanly walk this save path) does not. It is disposable cache — iTerm2
 # recreates it fresh on next launch — NOT the arrangement definition
 # itself (that lives in the plist's "Saved Arrangements" key, untouched).
@@ -153,8 +153,8 @@ else:
 # by hand later (Window menu) without re-typing the arrangement name.
 plist["OpenArrangementAtStartup"] = False
 plist["OpenNoWindowsAtStartup"] = False
-plist["Default Arrangement Name"] = "MARLOWE-DECK"
-plist["DefaultArrangement"] = "MARLOWE-DECK"
+plist["Default Arrangement Name"] = "METATRON-DECK"
+plist["DefaultArrangement"] = "METATRON-DECK"
 # Best-effort: iTerm2 ships an internal (undocumented/experimental)
 # "restorable state controller" (its own SQLite-backed window-restore,
 # see SavedState wipe above) gated by an Advanced Setting whose ObjC
@@ -166,11 +166,11 @@ plist["DefaultArrangement"] = "MARLOWE-DECK"
 # inert if the key name is wrong; if right, it durably disables the
 # mechanism instead of relying on wiping its cache every cycle.
 plist["UseRestorableStateController"] = False
-log("asserted OpenArrangementAtStartup=False, OpenNoWindowsAtStartup=False (AutoLaunch restore_cockpit.py is now sole cockpit opener), Default Arrangement Name=MARLOWE-DECK, DefaultArrangement=MARLOWE-DECK (kept as inert metadata), UseRestorableStateController=False (best-effort)")
+log("asserted OpenArrangementAtStartup=False, OpenNoWindowsAtStartup=False (AutoLaunch restore_cockpit.py is now sole cockpit opener), Default Arrangement Name=METATRON-DECK, DefaultArrangement=METATRON-DECK (kept as inert metadata), UseRestorableStateController=False (best-effort)")
 
 sa = plist.get("Saved Arrangements", {})
-if "MARLOWE-DECK" not in sa or not sa.get("MARLOWE-DECK"):
-    log("MARLOWE-DECK arrangement payload MISSING or empty in current plist — attempting recovery from most recent good backup")
+if "METATRON-DECK" not in sa or not sa.get("METATRON-DECK"):
+    log("METATRON-DECK arrangement payload MISSING or empty in current plist — attempting recovery from most recent good backup")
     candidates = sorted(
         glob.glob(os.path.join(bakdir, "com.googlecode.iterm2.plist.bak.wilson-cockpit-fix-*")) +
         glob.glob(os.path.join(bakdir, "com.googlecode.iterm2.plist.bak.wilson-cockpit-diag-*")) +
@@ -183,19 +183,19 @@ if "MARLOWE-DECK" not in sa or not sa.get("MARLOWE-DECK"):
             with open(c, "rb") as f:
                 cand_plist = plistlib.load(f)
             cand_sa = cand_plist.get("Saved Arrangements", {})
-            if "MARLOWE-DECK" in cand_sa and cand_sa["MARLOWE-DECK"]:
+            if "METATRON-DECK" in cand_sa and cand_sa["METATRON-DECK"]:
                 plist["Saved Arrangements"] = sa
-                plist["Saved Arrangements"]["MARLOWE-DECK"] = cand_sa["MARLOWE-DECK"]
-                log(f"recovered MARLOWE-DECK arrangement payload from {c}")
+                plist["Saved Arrangements"]["METATRON-DECK"] = cand_sa["METATRON-DECK"]
+                log(f"recovered METATRON-DECK arrangement payload from {c}")
                 recovered = True
                 break
         except Exception as e:
             log(f"could not inspect candidate {c}: {e}")
     if not recovered:
-        log("FATAL: no backup contained a valid MARLOWE-DECK payload — leaving plist arrangement keys as-is, NOT writing this change. Manual intervention required.")
+        log("FATAL: no backup contained a valid METATRON-DECK payload — leaving plist arrangement keys as-is, NOT writing this change. Manual intervention required.")
         sys.exit(2)
 else:
-    log(f"MARLOWE-DECK arrangement payload present and non-empty ({len(sa['MARLOWE-DECK'])} window(s)) — no recovery needed")
+    log(f"METATRON-DECK arrangement payload present and non-empty ({len(sa['METATRON-DECK'])} window(s)) — no recovery needed")
 
 # --- Step 3: write back ---
 with open(plist_path, "wb") as f:
@@ -232,20 +232,20 @@ log "file-write verify: New Bookmarks count=$NB_COUNT, OpenArrangementAtStartup=
 # registry as EMPTY for its entire session (confirmed: still empty via
 # the Python API 50 minutes into a session launched this way — it never
 # self-heals mid-session). So: actively poll `defaults read` (the same
-# cfprefsd path iTerm2 itself uses) until it reports MARLOWE-DECK, with a
+# cfprefsd path iTerm2 itself uses) until it reports METATRON-DECK, with a
 # hard cap, BEFORE relaunching. This is the fix for the actual root cause.
 CFPREFSD_OK=0
 for i in $(seq 1 20); do
-  if defaults read com.googlecode.iterm2 "Saved Arrangements" 2>/dev/null | grep -q "MARLOWE-DECK"; then
+  if defaults read com.googlecode.iterm2 "Saved Arrangements" 2>/dev/null | grep -q "METATRON-DECK"; then
     CFPREFSD_OK=1
     break
   fi
   sleep 0.25
 done
 if [[ $CFPREFSD_OK -eq 1 ]]; then
-  log "cfprefsd settle verified: MARLOWE-DECK visible via 'defaults read' after ${i} check(s) (~$(echo "$i * 0.25" | bc 2>/dev/null || echo "?")s) — safe to relaunch"
+  log "cfprefsd settle verified: METATRON-DECK visible via 'defaults read' after ${i} check(s) (~$(echo "$i * 0.25" | bc 2>/dev/null || echo "?")s) — safe to relaunch"
 else
-  log "WARNING: cfprefsd did not serve MARLOWE-DECK within 5s of flush — relaunching anyway (better than never relaunching), but the arrangement may load empty again. Investigate cfprefsd health if this recurs."
+  log "WARNING: cfprefsd did not serve METATRON-DECK within 5s of flush — relaunching anyway (better than never relaunching), but the arrangement may load empty again. Investigate cfprefsd health if this recurs."
 fi
 
 # Relaunch iTerm2. Safe here specifically because we already confirmed

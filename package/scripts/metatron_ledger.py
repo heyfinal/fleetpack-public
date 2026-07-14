@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""marlowe_ledger.py — shared work-ledger / anti-collision core for MARLOWE.
+"""metatron_ledger.py — shared work-ledger / anti-collision core for METATRON.
 
-Multiple MARLOWE windows (MARLOWE / MARLOWE-2 / MARLOWE-3 on this machine, and
-MARLOWE on another machine) can each claim an objective. This module is the
+Multiple METATRON windows (METATRON / METATRON-2 / METATRON-3 on this machine, and
+METATRON on another machine) can each claim an objective. This module is the
 near-zero-token core: all detection is cheap Python string/keyword matching run
-inside the existing marlowe_sync UserPromptSubmit hook. The model only pays
+inside the existing metatron_sync UserPromptSubmit hook. The model only pays
 tokens when there is an ACTUAL collision to warn about.
 
-SCOPE SHIPPED: SAME-MACHINE (macminim4). All local MARLOWE windows share the
+SCOPE SHIPPED: SAME-MACHINE (macminim4). All local METATRON windows share the
 local FS, so the ledger coordinates them today. LEDGER_DIR is a single config
 constant — repoint it at a shared mount (SMB/NFS on the always-on iMac
 192.0.2.230) and cross-machine coordination works for free: the atomic
@@ -15,7 +15,7 @@ flock-based writes are already multi-writer safe. Cross-machine is NOT wired
 now because no live shared mount exists (trajectory_harvest.py only PULLs peer
 configs periodically for evolution; it is not a live bidirectional channel).
 
-session_id = "<CALLSIGN>@<machine>" (e.g. MARLOWE-2@macminim4). Deliberately
+session_id = "<CALLSIGN>@<machine>" (e.g. METATRON-2@macminim4). Deliberately
 pid-free so the hook and the claim-CLI subprocess (different pids) resolve to
 the SAME id for one window.
 """
@@ -32,8 +32,8 @@ from pathlib import Path
 HOME = Path.home()
 
 # --- single repointable config constant (-> shared mount for x-machine) ------
-# Repoint by editing this line, or transiently via MARLOWE_LEDGER_DIR (tests).
-LEDGER_DIR = Path(os.environ.get("MARLOWE_LEDGER_DIR") or (HOME / ".claude" / "marlowe"))
+# Repoint by editing this line, or transiently via METATRON_LEDGER_DIR (tests).
+LEDGER_DIR = Path(os.environ.get("METATRON_LEDGER_DIR") or (HOME / ".claude" / "metatron"))
 LEDGER = LEDGER_DIR / "work_ledger.json"
 LOCK = LEDGER_DIR / "work_ledger.lock"
 CALLSIGNS = HOME / ".claude" / "callsigns.json"
@@ -53,7 +53,7 @@ _STOP = {
     "two", "new", "old", "keep", "work", "working", "task", "thing", "things",
     "still", "again", "over", "under", "about", "onto", "here", "there", "these",
     "those", "each", "both", "same", "other", "next", "prev", "start", "stop",
-    "marlowe", "sync", "session", "sessions", "window", "windows", "objective",
+    "metatron", "sync", "session", "sessions", "window", "windows", "objective",
 }
 _WORD = re.compile(r"[a-z0-9][a-z0-9_+.\-]{2,}")
 
@@ -82,14 +82,14 @@ def keywords(text: str) -> set[str]:
     return out
 
 
-def is_marlowe_callsign(cs: str | None) -> bool:
-    return bool(cs) and cs.upper().startswith("MARLOWE")
+def is_metatron_callsign(cs: str | None) -> bool:
+    return bool(cs) and cs.upper().startswith("METATRON")
 
 
 def resolve_identity(hook_session_id: str | None = None) -> tuple[str, str, str]:
     """Return (session_id, callsign, machine). session_id = CALLSIGN@machine."""
-    # test/override hook: MARLOWE_SID_OVERRIDE="MARLOWE-2@macminim4"
-    ov = os.environ.get("MARLOWE_SID_OVERRIDE")
+    # test/override hook: METATRON_SID_OVERRIDE="METATRON-2@macminim4"
+    ov = os.environ.get("METATRON_SID_OVERRIDE")
     if ov:
         cs = ov.split("@", 1)[0]
         m = ov.split("@", 1)[1] if "@" in ov else machine()
@@ -111,7 +111,7 @@ def resolve_identity(hook_session_id: str | None = None) -> tuple[str, str, str]
     except Exception:
         pass
     if not cs:
-        cs = os.environ.get("CLAUDE_CALLSIGN") or "MARLOWE"
+        cs = os.environ.get("CLAUDE_CALLSIGN") or "METATRON"
     cs = cs.upper()
     return f"{cs}@{m}", cs, m
 
@@ -214,7 +214,7 @@ def _detect(data: dict, my_sid: str, my_terms: set[str], now: float):
         return None
     cs, m, obj, started = best
     hhmm = time.strftime("%H:%M", time.localtime(started))
-    return (f"⚠ MARLOWE-SYNC: {cs}@{m} is already active on \"{obj}\" "
+    return (f"⚠ METATRON-SYNC: {cs}@{m} is already active on \"{obj}\" "
             f"(since {hhmm}) — coordinate, don't double-work.")
 
 
@@ -227,7 +227,7 @@ def sync_and_detect(prompt_text: str, hook_session_id: str | None = None):
     in try/except too)."""
     now = time.time()
     sid, cs, m = resolve_identity(hook_session_id)
-    if not is_marlowe_callsign(cs):
+    if not is_metatron_callsign(cs):
         return None
     with _Lock():
         data = _load()

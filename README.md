@@ -52,7 +52,7 @@ specialist lanes — then grow the roster as you need it.
 ## Credits
 
 - **Daniel Gillaspy ([@heyfinal](https://github.com/heyfinal))** — EIR & CPO, author.
-- **MARLOWE — Chief Orchestrator (HMFIC)** — designed and built this scaffold.
+- **METATRON — Chief Orchestrator (HMFIC)** — designed and built this scaffold.
 
 _With thanks to Anthropic._
 

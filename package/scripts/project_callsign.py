@@ -36,7 +36,7 @@ LEGACY = HOME / ".claude" / "callsign.json"
 COOLDOWN_DAYS = 183  # 6 months — a name can't be reissued within this window
 
 # ── boot identity (Morgan's spec) ────────────────────────────────────────────
-# Every TOP-LEVEL interactive `claude` session boots as MARLOWE — the Chief
+# Every TOP-LEVEL interactive `claude` session boots as METATRON — the Chief
 # Orchestrator / HMFIC — regardless of cwd, including
 # `--dangerously-skip-permissions`. The maestro persona is the default boss
 # agent (`"agent": "maestro"` in settings.json); this hook makes the SESSION
@@ -46,12 +46,12 @@ COOLDOWN_DAYS = 183  # 6 months — a name can't be reissued within this window
 # The pool (callsign_names.txt) is reserved for SPAWNED SUB-AGENTS (employees),
 # which is its actual purpose — it is NOT used for the boss session anymore.
 #
-# Parallel windows: Morgan runs N concurrent MARLOWE conversations (same maestro
-# brain). The FIRST live session is "MARLOWE"; additional concurrent sessions
-# get a numbered ROUTING HANDLE "MARLOWE-2", "MARLOWE-3" … so each window is
+# Parallel windows: Morgan runs N concurrent METATRON conversations (same maestro
+# brain). The FIRST live session is "METATRON"; additional concurrent sessions
+# get a numbered ROUTING HANDLE "METATRON-2", "METATRON-3" … so each window is
 # individually addressable for iMessage/Callsign routing — but the user-visible
-# identity and the agent's self-identification is ALWAYS MARLOWE.
-BOSS_NAME = "MARLOWE"
+# identity and the agent's self-identification is ALWAYS METATRON.
+BOSS_NAME = "METATRON"
 
 # ── name pool ────────────────────────────────────────────────────────────────
 _NAMES_FILE = HOME / ".claude" / "scripts" / "callsign_names.txt"
@@ -64,8 +64,8 @@ _FALLBACK_NAMES = (
 
 def _load_pool() -> tuple:
     try:
-        # MARLOWE is the reserved boss handle, never an employee pool draw.
-        seen, out = {"MARLOWE"}, []
+        # METATRON is the reserved boss handle, never an employee pool draw.
+        seen, out = {"METATRON"}, []
         for line in _NAMES_FILE.read_text(encoding="utf-8").splitlines():
             n = line.strip().upper()
             if n and n not in seen:
@@ -272,11 +272,11 @@ def resolve_session(session_id: str, cwd: str, pid: int | None = None) -> tuple[
         return cs, title, root
 
 
-def _marlowe_handle_for(sessions: dict, session_id: str, term: str | None) -> str:
-    """Pick this top-level session's MARLOWE routing handle.
+def _metatron_handle_for(sessions: dict, session_id: str, term: str | None) -> str:
+    """Pick this top-level session's METATRON routing handle.
 
-    Boss identity is ALWAYS MARLOWE; the handle is MARLOWE for the first live
-    session and MARLOWE-2/-3/… for additional CONCURRENT windows so each is
+    Boss identity is ALWAYS METATRON; the handle is METATRON for the first live
+    session and METATRON-2/-3/… for additional CONCURRENT windows so each is
     individually addressable. A resumed/restarted session reclaims its own
     prior handle (matched by session_id, else by terminal pane) rather than
     bumping the number. Dead sessions free their handle for reuse.
@@ -291,7 +291,7 @@ def _marlowe_handle_for(sessions: dict, session_id: str, term: str | None) -> st
             cs = s.get("callsign")
             if s.get("term") == term and isinstance(cs, str) and cs.upper().startswith(BOSS_NAME):
                 return cs
-    # otherwise take the lowest free MARLOWE slot among LIVE boss sessions
+    # otherwise take the lowest free METATRON slot among LIVE boss sessions
     taken = set()
     for sid, s in sessions.items():
         cs = s.get("callsign")
@@ -308,10 +308,10 @@ def _marlowe_handle_for(sessions: dict, session_id: str, term: str | None) -> st
 
 
 def resolve_boss(session_id: str, cwd: str, pid: int | None = None) -> tuple[str, str, str]:
-    """Resolve the MARLOWE boot identity for a TOP-LEVEL interactive session.
+    """Resolve the METATRON boot identity for a TOP-LEVEL interactive session.
 
-    Returns (handle, project_title, project_root). `handle` is MARLOWE (or
-    MARLOWE-N for concurrent windows) — never a random pool name. The pool is
+    Returns (handle, project_title, project_root). `handle` is METATRON (or
+    METATRON-N for concurrent windows) — never a random pool name. The pool is
     reserved for spawned sub-agents. flock-serialized; records the live session
     so the statusline + resume-by-name + multi-window routing all resolve it.
     """
@@ -331,12 +331,12 @@ def resolve_boss(session_id: str, cwd: str, pid: int | None = None) -> tuple[str
         ledger = data.setdefault(_LEDGER_KEY, {})
         _reap_sessions(sessions)
 
-        handle = _marlowe_handle_for(sessions, session_id, term)
+        handle = _metatron_handle_for(sessions, session_id, term)
         sessions[session_id] = {
             "callsign": handle, "pid": pid, "title": title,
             "root": root, "term": term, "boss": True,
         }
-        # keep a ledger pointer so `claude --resume MARLOWE[-N]` maps to this sid
+        # keep a ledger pointer so `claude --resume METATRON[-N]` maps to this sid
         ledger[handle] = {"session_id": session_id, "issued_at": _now_iso(),
                           "title": title, "root": root, "boss": True}
         _save(data)
@@ -430,10 +430,10 @@ def set_manual(cwd: str, name: str) -> tuple[str, str]:
     return name.upper(), root
 
 
-# ── numbered same-identity alias claim (MARLOWE / MARLOWE-2 / MARLOWE-3) ───────
-# Morgan runs N parallel MARLOWE conversations that are the SAME maestro brain.
+# ── numbered same-identity alias claim (METATRON / METATRON-2 / METATRON-3) ───────
+# Morgan runs N parallel METATRON conversations that are the SAME maestro brain.
 # The dedupe ledger normally hands out DISTINCT names; here we let a session
-# intentionally CLAIM a fixed alias (e.g. MARLOWE-2) and pin it to THIS terminal
+# intentionally CLAIM a fixed alias (e.g. METATRON-2) and pin it to THIS terminal
 # pane + live session so the statusline shows which conversation he's in, while
 # all aliases still resolve to the one maestro identity. We do NOT write the
 # alias into the cooldown ledger (it is an intentional alias, not a pool draw),
@@ -490,7 +490,7 @@ def read_hook_input() -> dict:
 
 
 def do_session_start(hook_in: dict) -> None:
-    # Every top-level interactive session boots as MARLOWE (the boss), with a
+    # Every top-level interactive session boots as METATRON (the boss), with a
     # numbered routing handle for concurrent windows. Pool names are for
     # spawned sub-agents only.
     cwd = hook_in.get("cwd") or os.getcwd()
@@ -504,10 +504,10 @@ def do_session_start(hook_in: dict) -> None:
             "hookEventName": "SessionStart",
             "sessionTitle": bar,
             "additionalContext": (
-                f"You are MARLOWE — Chief Orchestrator (HMFIC), head of Morgan's "
+                f"You are METATRON — Chief Orchestrator (HMFIC), head of Morgan's "
                 f"agent fleet and the default boss agent for this session. "
                 f"Your routing handle for THIS window is {handle} "
-                f"(secondary address label only — your identity is MARLOWE, not a "
+                f"(secondary address label only — your identity is METATRON, not a "
                 f"pool/employee name). Pool callsigns belong to spawned sub-agents. "
                 f"Project: {title}. The OS terminal title is pinned to \"{bar}\". "
                 f"Resume this exact window later with: claude --resume {handle}"
@@ -546,7 +546,7 @@ def do_statusline(hook_in: dict) -> None:
     if not cs:
         cs = lookup_by_term(_term_id())
     if not cs:
-        # top-level interactive session not yet recorded → it's MARLOWE (boss).
+        # top-level interactive session not yet recorded → it's METATRON (boss).
         # Pool names are reserved for sub-agents, never surfaced on the boss bar.
         cs = BOSS_NAME
     try:

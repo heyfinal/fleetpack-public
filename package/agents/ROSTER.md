@@ -26,7 +26,7 @@ Source of truth: `roster.json`. Assigned automatically at registration by `agent
 | KATIE | Full-Stack App Engineer (Mobile/Desktop/Realtime) | `app-engineer` | 2026-07-05 |
 | MADELEINE | Home Automation Engineer | `home-automation` | 2026-06-23 |
 | MARCUS | Offensive Security Engineer | `kali-offensive` | 2026-07-03 |
-| MARLOWE | Chief Orchestrator — HMFIC | `maestro` | 2026-06-23 |
+| METATRON | Chief Orchestrator — HMFIC | `maestro` | 2026-06-23 |
 | MIKE | Chief of Security & Infrastructure Ops | `security-infra-lead` | 2026-07-09 |
 | NATALIE | Data & SQL Engineer | `data-sql` | 2026-07-03 |
 | OWEN | Embedded Firmware Engineer | `esp32-firmware` | 2026-07-03 |
